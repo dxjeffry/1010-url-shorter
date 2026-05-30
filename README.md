@@ -1,36 +1,36 @@
 # 1010
 
-1010 is a production-style FastAPI backend for URL shortening and click analytics. It provides JWT authentication, per-user link management, public redirects, Redis-backed redirect caching, rate limiting, analytics summaries, activity logs, Docker support, Alembic migrations, and CI checks.
+1010 - это production-style backend на FastAPI для сокращения ссылок и аналитики переходов. Проект включает JWT-аутентификацию, управление ссылками по пользователям, публичные редиректы, кеширование редиректов через Redis, rate limiting, сводки аналитики, журнал активности, Docker, миграции Alembic и CI-проверки.
 
-## Features
+## Возможности
 
-- Register, log in, and fetch the current user with JWT access tokens
-- Create short URLs with generated codes or custom aliases
-- List, search, filter, sort, update, and delete links
-- Public redirect endpoint with click tracking
-- Expired and disabled link handling
-- Analytics summary, click list, daily timeseries, and dashboard summary
-- Activity feed for link lifecycle events
-- Redis caching for short-code lookup and redirect rate limiting
-- PostgreSQL schema managed with Alembic
-- Pytest coverage for auth, links, redirects, analytics, dashboard, and permissions
+- Регистрация, вход и получение текущего пользователя через JWT access tokens
+- Создание коротких ссылок с автоматически сгенерированными кодами или custom alias
+- Просмотр, поиск, фильтрация, сортировка, обновление и удаление ссылок
+- Публичный endpoint редиректа с трекингом кликов
+- Обработка истекших и отключенных ссылок
+- Сводка аналитики, список кликов, дневной timeseries и dashboard summary
+- Лента активности для событий жизненного цикла ссылок
+- Redis-кеширование поиска по short code и rate limiting редиректов
+- PostgreSQL-схема под управлением Alembic
+- Pytest-покрытие для auth, links, redirects, analytics, dashboard и permissions
 
-## Tech Stack
+## Технологический стек
 
-Python 3.12, FastAPI, SQLAlchemy 2.0 async ORM, Alembic, PostgreSQL, Redis, Pydantic v2, PyJWT, Passlib bcrypt, Pytest, httpx, Ruff, Black, mypy, Docker, and GitHub Actions.
+Python 3.12, FastAPI, SQLAlchemy 2.0 async ORM, Alembic, PostgreSQL, Redis, Pydantic v2, PyJWT, Passlib bcrypt, Pytest, httpx, Ruff, Black, mypy, Docker и GitHub Actions.
 
-## Architecture
+## Архитектура
 
-Requests enter thin routers in `app/api/routes`, which delegate business rules to `app/services`. Services coordinate repositories in `app/repositories`, models in `app/models`, and shared helpers in `app/core` and `app/utils`.
+Запросы попадают в тонкие routers в `app/api/routes`, которые передают бизнес-логику в `app/services`. Сервисы координируют repositories из `app/repositories`, models из `app/models` и общие helpers из `app/core` и `app/utils`.
 
-## Database Schema
+## Схема базы данных
 
-- `users`: account identity and password hash
-- `links`: short URL records, owner, status, expiration, and click totals
-- `clicks`: redirect analytics including hashed IP, user agent, referrer, country, device, browser, and OS
-- `activity_logs`: user-visible link lifecycle events
+- `users`: данные аккаунта и хеш пароля
+- `links`: короткие ссылки, владелец, статус, срок действия и счетчики кликов
+- `clicks`: аналитика редиректов, включая хеш IP, user agent, referrer, страну, устройство, браузер и ОС
+- `activity_logs`: события жизненного цикла ссылок, видимые пользователю
 
-## API Overview
+## Обзор API
 
 - `POST /auth/register`
 - `POST /auth/login`
@@ -47,19 +47,19 @@ Requests enter thin routers in `app/api/routes`, which delegate business rules t
 - `GET /dashboard/summary`
 - `GET /activity`
 
-## Auth Flow
+## Поток аутентификации
 
-Clients register with an email and password. Passwords are hashed with bcrypt. Login returns a bearer token, which must be sent as `Authorization: Bearer <token>` for private endpoints. Repository and service checks ensure users can only access their own links and analytics.
+Клиент регистрируется с email и паролем. Пароли хешируются через bcrypt. При входе API возвращает bearer token, который нужно передавать в приватные endpoints как `Authorization: Bearer <token>`. Проверки в repositories и services гарантируют, что пользователи могут работать только со своими ссылками и аналитикой.
 
-## Analytics
+## Аналитика
 
-Every successful redirect creates a click row and increments `links.total_clicks`. The summary endpoint reports total clicks, unique hashed IPs, recent time windows, top referrers, countries, devices, and browsers. The timeseries endpoint groups clicks by day.
+Каждый успешный редирект создает запись click и увеличивает `links.total_clicks`. Endpoint сводки возвращает общее число кликов, уникальные хешированные IP, недавние временные окна, топ referrers, стран, устройств и браузеров. Endpoint timeseries группирует клики по дням.
 
 ## Rate Limiting
 
-Redirects use Redis `INCR` and `EXPIRE` keys per client IP. The default limit is controlled by `RATE_LIMIT_REQUESTS` and `RATE_LIMIT_WINDOW_SECONDS`.
+Редиректы используют Redis-ключи `INCR` и `EXPIRE` для каждого client IP. Лимит по умолчанию задается переменными `RATE_LIMIT_REQUESTS` и `RATE_LIMIT_WINDOW_SECONDS`.
 
-## Local Setup
+## Локальный запуск
 
 ```bash
 python -m venv .venv
@@ -70,25 +70,25 @@ alembic upgrade head
 make dev
 ```
 
-Swagger docs are available at `http://localhost:8000/docs`.
+Swagger-документация доступна по адресу `http://localhost:8000/docs`.
 
-## Docker Setup
+## Запуск через Docker
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-The Compose stack starts the API, PostgreSQL, and Redis. Migrations run automatically before Uvicorn starts.
+Compose stack запускает API, PostgreSQL и Redis. Миграции выполняются автоматически перед стартом Uvicorn.
 
-## Migrations
+## Миграции
 
 ```bash
 make migrate
 make revision m="describe change"
 ```
 
-## Tests and Quality
+## Тесты и качество кода
 
 ```bash
 pytest
@@ -97,7 +97,7 @@ make format
 make typecheck
 ```
 
-## Example Requests
+## Примеры запросов
 
 ```bash
 curl -X POST http://localhost:8000/auth/register \
@@ -122,20 +122,20 @@ curl -X POST http://localhost:8000/links \
 curl -i http://localhost:8000/r/article
 ```
 
-## Screenshots
+## Скриншоты
 
 - Swagger docs: `docs/screenshots/swagger.png`
 - Dashboard response: `docs/screenshots/dashboard.png`
 - Analytics response: `docs/screenshots/analytics.png`
 
-## What I Learned
+## Что я изучил
 
-This project demonstrates how to keep FastAPI route handlers small while preserving testable service and repository boundaries, and how redirect analytics can be tracked without mixing public redirect behavior with private reporting concerns.
+Проект показывает, как держать FastAPI route handlers компактными, сохраняя тестируемые границы между services и repositories, а также как собирать аналитику редиректов без смешивания публичного поведения редиректа с приватной отчетностью.
 
-## Future Improvements
+## Возможные улучшения
 
-- GeoIP enrichment for country detection
-- Refresh tokens and token revocation
-- Background event ingestion for very high redirect volume
-- Per-user rate limit tiers
-- Exportable analytics reports
+- GeoIP-обогащение для определения страны
+- Refresh tokens и отзыв токенов
+- Фоновая обработка событий для очень высокой нагрузки на редиректы
+- Уровни rate limit для разных пользователей
+- Экспортируемые отчеты аналитики
